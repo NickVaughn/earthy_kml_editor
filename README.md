@@ -4,7 +4,7 @@ A lean, cross-platform desktop **KML/KMZ viewer and editor** — a small,
 self-hostable alternative for looking at and editing placemarks, paths, and
 polygons on a 3D globe.
 
-> ⚠️ **Work in progress.** This is early software (currently `v0.11.3`). Editing
+> ⚠️ **Work in progress.** This is early software (currently `v0.12.0`). Editing
 > is functional, but expect rough edges, missing features, and breaking changes.
 > There are no stability or data-safety guarantees yet — keep backups of any KML
 > you care about.
@@ -29,6 +29,12 @@ It works and it's tested, but it's a hobby/learning artifact first.
   drop anything it doesn't understand).
 - Draw and edit points, lines, and polygons directly on the globe, including
   freehand **Shift-drag** sketching and square vertex handles.
+- **Add features from coordinates** (**XY** in the toolbar, or **File ▸ Add
+  Coordinates or WKT…**). Type or paste one point per line, as
+  `latitude, longitude` or as WGS84 UTM `zone, northing, easting`, or any WKT
+  geometry: points, lines, polygons with holes, and their multi-part types.
+  WKT is lon/lat, or UTM with an `SRID=326xx;` / `SRID=327xx;` prefix. A preview
+  shows how each entry was read before it is added.
 - A layer tree with multi-select, drag-to-reorder, folders, visibility toggles,
   and right-click menus. Drag whole files to set draw order: files lower in the
   list paint over the ones above them.

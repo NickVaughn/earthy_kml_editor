@@ -4,11 +4,17 @@ import { PlaceSearch } from './PlaceSearch';
 
 interface Props {
   onOpen: () => void;
+  onAddCoordinates: () => void;
   onChangeBasemap: (id: string) => void;
   onFlyToBounds: (bounds: [number, number, number, number]) => void;
 }
 
-export function Toolbar({ onOpen, onChangeBasemap, onFlyToBounds }: Props): JSX.Element {
+export function Toolbar({
+  onOpen,
+  onAddCoordinates,
+  onChangeBasemap,
+  onFlyToBounds,
+}: Props): JSX.Element {
   const settings = useStore((s) => s.settings);
   const hasGoogleKey = useStore((s) => s.hasGoogleKey);
   const hasIonKey = useStore((s) => s.hasIonKey);
@@ -46,6 +52,9 @@ export function Toolbar({ onOpen, onChangeBasemap, onFlyToBounds }: Props): JSX.
         {tool('draw-point', '📍', 'Add point')}
         {tool('draw-line', '〜', 'Draw line')}
         {tool('draw-polygon', '⬡', 'Draw polygon')}
+        <button className="tool" title="Add coordinates or WKT" onClick={onAddCoordinates}>
+          XY
+        </button>
         {tool('edit', '✎', canEdit ? 'Edit vertices' : 'Select one feature to edit', !canEdit)}
         {tool('measure', '📏', 'Ruler — measure distance and area (M)')}
       </div>

@@ -572,25 +572,35 @@ export class KmlDocument {
     name = 'New Placemark',
     inlineStyle?: KmlStyle,
   ): string {
+    return this.addPlacemarks(parentId, [{ geometry, name, inlineStyle }])[0];
+  }
+
+  /** Add several placemarks as one undoable step; returns their ids in order. */
+  addPlacemarks(
+    parentId: string | null,
+    items: { geometry: Geometry; name: string; inlineStyle?: KmlStyle }[],
+  ): string[] {
     let parent = parentId ? this.nodeById(parentId) : this.data.root;
     if (parent && !this.isContainer(parent)) parent = this.parentOf(parent.id) ?? undefined;
     if (!parent) parent = this.data.root;
-    const node: KmlNode = {
-      id: nextId(),
-      type: 'Placemark',
-      name,
-      visible: true,
-      children: [],
-      unknownChildren: [],
-      attrs: {},
-      geometry: structuredClone(geometry),
-      inlineStyle: inlineStyle ? structuredClone(inlineStyle) : undefined,
-    };
+    const nodes = items.map(
+      ({ geometry, name, inlineStyle }): KmlNode => ({
+        id: nextId(),
+        type: 'Placemark',
+        name,
+        visible: true,
+        children: [],
+        unknownChildren: [],
+        attrs: {},
+        geometry: structuredClone(geometry),
+        inlineStyle: inlineStyle ? structuredClone(inlineStyle) : undefined,
+      }),
+    );
     const container = parent;
-    this.structuralEdit('Add Feature', [container.id], () => {
-      container.children.push(node);
+    this.structuralEdit(nodes.length > 1 ? 'Add Features' : 'Add Feature', [container.id], () => {
+      for (const node of nodes) container.children.push(node);
     });
-    return node.id;
+    return nodes.map((n) => n.id);
   }
 
   /** Replace a placemark's geometry (vertex edits, moves). Undoable. */

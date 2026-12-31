@@ -9,7 +9,8 @@ import type { RulerReading, RulerShape } from '@renderer/model/ruler';
 
 // Default style for newly drawn features: white outline (opaque), white fill
 // (~50%). aabbggrr — ffffffff = opaque white, 80ffffff = ~50% white.
-function defaultStyle(kind: Geometry['kind']): KmlStyle {
+function defaultStyle(geometry: Geometry): KmlStyle {
+  const { kind } = geometry;
   if (kind === 'Point') return { icon: { color: 'ffffffff', scale: 1 } };
   if (kind === 'LineString') return { line: { color: 'ffffffff', width: 1 } };
   if (kind === 'Polygon')
@@ -17,7 +18,8 @@ function defaultStyle(kind: Geometry['kind']): KmlStyle {
       line: { color: 'ffffffff', width: 1 },
       poly: { color: '80ffffff', fill: true, outline: true },
     };
-  return {};
+  // Multi-part: whatever its parts need between them.
+  return Object.assign({}, ...geometry.geometries.map(defaultStyle));
 }
 
 export type InteractionMode =
@@ -160,6 +162,8 @@ interface AppState {
   setRulerShape(shape: RulerShape): void;
   setRulerReading(reading: RulerReading | null): void;
   addPlacemark(geometry: Geometry, name?: string): string;
+  /** Add several features as one undoable step, and select them. */
+  addPlacemarks(items: { geometry: Geometry; name: string }[]): string[];
   updateGeometry(nodeId: string, geometry: Geometry): void;
   setDescription(nodeId: string, description: string): void;
 
@@ -534,7 +538,10 @@ export const useStore = create<AppState>((set, get) => {
     setRulerReading(reading) {
       set({ rulerReading: reading });
     },
-    addPlacemark(geometry, name) {
+    addPlacemark(geometry, name = 'New Placemark') {
+      return get().addPlacemarks([{ geometry, name }])[0];
+    },
+    addPlacemarks(items) {
       // Target the selection's doc, else the active doc, else a fresh Untitled.
       let doc = get().selection[0] ? get().docOf(get().selection[0]) : get().activeDoc();
       let newDoc = false;
@@ -543,10 +550,13 @@ export const useStore = create<AppState>((set, get) => {
         newDoc = true;
       }
       const parentId = get().selection[0] ?? doc.root.id;
-      const id = doc.addPlacemark(parentId, geometry, name, defaultStyle(geometry.kind));
-      set({ selection: [id], activeDocId: doc.id });
+      const ids = doc.addPlacemarks(
+        parentId,
+        items.map((i) => ({ ...i, inlineStyle: defaultStyle(i.geometry) })),
+      );
+      set({ selection: ids, activeDocId: doc.id });
       if (!newDoc) bumpScene();
-      return id;
+      return ids;
     },
     updateGeometry(nodeId, geometry) {
       get().docOf(nodeId)?.updateGeometry(nodeId, geometry);
