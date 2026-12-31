@@ -29,6 +29,12 @@ It works and it's tested, but it's a hobby/learning artifact first.
   drop anything it doesn't understand).
 - Draw and edit points, lines, and polygons directly on the globe, including
   freehand **Shift-drag** sketching and square vertex handles.
+- **Add features from coordinates** (**XY** in the toolbar, or **File ▸ Add
+  Coordinates or WKT…**). Type or paste one point per line, as
+  `latitude, longitude` or as WGS84 UTM `zone, northing, easting`, or any WKT
+  geometry: points, lines, polygons with holes, and their multi-part types.
+  WKT is lon/lat, or UTM with an `SRID=326xx;` / `SRID=327xx;` prefix. A preview
+  shows how each entry was read before it is added.
 - A layer tree with multi-select, drag-to-reorder, folders, visibility toggles,
   and right-click menus. Drag whole files to set draw order: files lower in the
   list paint over the ones above them.

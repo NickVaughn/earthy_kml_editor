@@ -342,6 +342,11 @@ function buildMenu(): void {
         { label: 'Save As…', accelerator: 'CmdOrCtrl+Shift+S', click: () => sendMenu('saveAs') },
         { type: 'separator' },
         {
+          label: 'Add Coordinates or WKT…',
+          accelerator: 'CmdOrCtrl+Shift+A',
+          click: () => sendMenu('addCoordinates'),
+        },
+        {
           label: 'Add Tile Layer…',
           accelerator: 'CmdOrCtrl+Shift+T',
           click: () => sendMenu('addTileLayer'),

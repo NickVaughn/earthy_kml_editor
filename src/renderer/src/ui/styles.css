@@ -775,6 +775,13 @@ body,
   resize: vertical;
   margin: 4px 0;
 }
+/* Add Coordinates dialog */
+.coord-text {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+.coord-preview {
+  overflow-wrap: anywhere;
+}
 .globe-wrap {
   position: relative;
   flex: 1 1 auto;

@@ -7,6 +7,7 @@ import { terrainProviderFor } from '@renderer/globe/terrain';
 import { loadGeoid, geoidHeight } from '@renderer/model/geoid';
 import type { AppSettings } from '@shared/ipc';
 import { resolveBalloonHtml } from '@renderer/model/balloon';
+import { paddedBounds } from '@renderer/model/coordinateText';
 import { rulerGeometry, committedPoints, SAVED_NAMES } from '@renderer/model/ruler';
 import { isVectorPath, isRasterPath } from '@shared/gdal';
 import { baseName } from '@shared/paths';
@@ -18,6 +19,7 @@ import { TreePanel } from './TreePanel';
 import { ImportDialog } from './ImportDialog';
 import { HelpOverlay } from './HelpOverlay';
 import { CLIPBOARD_EVENT, isTypingTarget } from '@renderer/input/typing';
+import { CoordinateDialog } from './CoordinateDialog';
 import { TileLayerDialog } from './TileLayerDialog';
 import { Toolbar } from './Toolbar';
 import { StatusBar } from './StatusBar';
@@ -81,6 +83,12 @@ export function App(): JSX.Element {
   } | null>(null);
   const [rasterChoice, setRasterChoice] = useState<RasterChoiceInfo | null>(null);
   const [tileDialogOpen, setTileDialogOpen] = useState(false);
+  const [coordDialogOpen, setCoordDialogOpen] = useState(false);
+  const openCoordDialog = useCallback(() => {
+    // A draw or edit tool would act on Enter and Backspace typed in the dialog.
+    useStore.getState().setMode('none');
+    setCoordDialogOpen(true);
+  }, []);
   const rasterChoiceResolve = useRef<((c: RasterChoice) => void) | null>(null);
 
   /** Show the tile/resample dialog and wait for the answer. */
@@ -654,6 +662,7 @@ export function App(): JSX.Element {
       else if (action === 'undo') useStore.getState().undo();
       else if (action === 'redo') useStore.getState().redo();
       else if (action === 'addTileLayer') setTileDialogOpen(true);
+      else if (action === 'addCoordinates') openCoordDialog();
       else if (
         action === 'cut' ||
         action === 'copy' ||
@@ -702,7 +711,7 @@ export function App(): JSX.Element {
       offOpen();
       offDrop();
     };
-  }, [doOpen, doSave, openPath, loadRaster, clearTiles]);
+  }, [doOpen, doSave, openPath, loadRaster, clearTiles, openCoordDialog]);
 
   const onChangeBasemap = useCallback(
     async (id: string) => {
@@ -722,6 +731,7 @@ export function App(): JSX.Element {
     <div className="app">
       <Toolbar
         onOpen={doOpen}
+        onAddCoordinates={openCoordDialog}
         onChangeBasemap={onChangeBasemap}
         onFlyToBounds={(b) => globeRef.current?.flyToBounds(b)}
       />
@@ -781,6 +791,16 @@ export function App(): JSX.Element {
             setRasterChoice(null);
             rasterChoiceResolve.current?.(c);
             rasterChoiceResolve.current = null;
+          }}
+        />
+      )}
+      {coordDialogOpen && (
+        <CoordinateDialog
+          onClose={() => setCoordDialogOpen(false)}
+          onAdd={(features) => {
+            setCoordDialogOpen(false);
+            useStore.getState().addPlacemarks(features);
+            globeRef.current?.flyToBounds(paddedBounds(features.map((f) => f.geometry)));
           }}
         />
       )}
